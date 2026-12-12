@@ -22,6 +22,10 @@
     .smile{position:absolute;width:25px;height:11px;border-bottom:4px solid #192440;border-radius:0 0 20px 20px;top:77px}
     @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
     .hero h2{font-size:25px;margin:0 0 7px}.hero p{margin:0;color:var(--muted);font-size:13px}
+    .memory-panel{background:#1b2940aa;border:1px solid #ffffff12;border-radius:14px;padding:10px 13px;margin:0 0 10px}
+    .memory-heading{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+    .memory-heading span,.memory-panel p{color:var(--muted);font-size:11px}
+    .memory-panel p{margin:4px 0 0}
     .chat{flex:1;min-height:180px;max-height:calc(100dvh - 390px);overflow:auto;display:flex;flex-direction:column;gap:11px;padding:10px 1px 18px;scrollbar-width:thin}
     .bubble{max-width:86%;padding:12px 14px;border-radius:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
     .bot-msg{align-self:flex-start;background:var(--panel);border:1px solid #ffffff0c;border-bottom-left-radius:5px}
@@ -45,6 +49,10 @@
     <h2>Hai, aku MIRA!</h2>
     <p>Teman kecilmu, siap belajar dan berkembang bersamamu.</p>
   </section>
+  <section class="memory-panel" aria-label="Memori MIRA">
+    <div class="memory-heading"><strong>🧠 Memori MIRA</strong><span id="memoryCount">0 tersimpan</span></div>
+    <p>Memori disimpan hanya di perangkat ini.</p>
+  </section>
   <main class="chat" id="chat" aria-live="polite">
     <div class="bubble bot-msg">Halo! Aku MIRA. 😊\nSaat ini aku masih dalam mode dasar. Coba sapa aku atau tanyakan apa yang bisa kulakukan.</div>
   </main>
@@ -53,13 +61,63 @@
     <button class="send" type="submit" aria-label="Kirim pesan">➤</button>
   </form>
   <div class="notice">Mode demo: jawaban belum menggunakan AI online.</div>
-  <footer class="hint">MIRA Mini v0.4 · Dibangun bersama ✦</footer>
+  <footer class="hint">MIRA Mini v0.5 · Dibangun bersama ✦</footer>
 </div>
 <script>
 const chat=document.getElementById('chat');
 const form=document.getElementById('chatForm');
 const input=document.getElementById('messageInput');
 const STORAGE_KEY='mira-mini-chat-v1';
+const MEMORY_KEY='mira-mini-memory-v1';
+function loadMemories(){
+  try{
+    const data=JSON.parse(localStorage.getItem(MEMORY_KEY)||'[]');
+    return Array.isArray(data)?data.filter(x=>x&&typeof x.key==='string'&&typeof x.value==='string'):[];
+  }catch(e){return [];}
+}
+function saveMemories(items){
+  try{localStorage.setItem(MEMORY_KEY,JSON.stringify(items));}catch(e){}
+  updateMemoryCount();
+}
+function updateMemoryCount(){
+  const el=document.getElementById('memoryCount');
+  if(el)el.textContent=loadMemories().length+' tersimpan';
+}
+function handleMemoryCommand(raw){
+  const text=raw.trim();
+  let m=text.match(/^ingat\\s+([^:]{1,40}):\\s*(.{1,300})$/i);
+  if(m){
+    const key=m[1].trim().toLowerCase();
+    const items=loadMemories().filter(x=>x.key!==key);
+    items.push({key,value:m[2].trim(),updatedAt:new Date().toISOString()});
+    saveMemories(items);
+    return 'Baik, aku akan mengingat '+key+': '+m[2].trim()+'. 🧠';
+  }
+  m=text.match(/^ingat\\s+nama saya\\s+(.{1,80})$/i);
+  if(m){
+    const items=loadMemories().filter(x=>x.key!=='nama');
+    items.push({key:'nama',value:m[1].trim(),updatedAt:new Date().toISOString()});
+    saveMemories(items);
+    return 'Siap! Aku akan mengingat namamu, '+m[1].trim()+'. 😊';
+  }
+  if(/^(apa yang kamu ingat|lihat memori|tampilkan memori|ingatanku)$/i.test(text)){
+    const items=loadMemories();
+    return items.length?'Ini yang kuingat dari perangkat ini:\\n'+items.map(x=>'• '+x.key+': '+x.value).join('\\n'):'Belum ada memori tersimpan. Kamu bisa menulis: ingat nama: Satria';
+  }
+  m=text.match(/^lupakan\\s+(.+)$/i);
+  if(m){
+    const key=m[1].trim().toLowerCase();
+    const items=loadMemories();
+    const kept=items.filter(x=>x.key!==key);
+    saveMemories(kept);
+    return kept.length===items.length?'Aku tidak menemukan memori dengan label '+key+'.':'Baik, memori '+key+' sudah kuhapus dari perangkat ini.';
+  }
+  if(/^(hapus semua memori|lupakan semua memori)$/i.test(text)){
+    saveMemories([]);
+    return 'Semua memori lokal MIRA sudah dihapus dari perangkat ini.';
+  }
+  return null;
+}
 function saveChat(){
   const messages=[...chat.querySelectorAll('.bubble')].map(el=>({text:el.textContent,kind:el.classList.contains('user-msg')?'user':'bot'}));
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(messages));}catch(e){}
@@ -84,6 +142,8 @@ function restoreChat(){
   saveChat();
 }
 function replyTo(raw){
+ const memoryReply=handleMemoryCommand(raw);
+ if(memoryReply)return memoryReply;
  const t=raw.toLowerCase();
  if(/^(hai|halo|hi|hello)\b/.test(t)) return 'Halo juga! Senang kamu datang. Ada cerita atau sesuatu yang ingin kamu kerjakan?';
  if(t.includes('nama')) return 'Namaku MIRA — Mini Intelligent Robotic Assistant. 🤖';
@@ -98,6 +158,7 @@ function replyTo(raw){
  return 'Aku sudah menerima pesanmu. Aku masih dalam mode dasar dan belum terhubung ke AI online. Namun percakapan kita tersimpan di perangkat ini.';
 }
 restoreChat();
+updateMemoryCount();
 form.addEventListener('submit',e=>{
  e.preventDefault();
  const value=input.value.trim();
