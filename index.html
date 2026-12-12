@@ -59,21 +59,70 @@
 const chat=document.getElementById('chat');
 const form=document.getElementById('chatForm');
 const input=document.getElementById('messageInput');
-function addBubble(text,kind){const el=document.createElement('div');el.className='bubble '+(kind==='user'?'user-msg':'bot-msg');el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;}
+const STORAGE_KEY='mira-mini-chat-v1';
+function saveChat(){
+  const messages=[...chat.querySelectorAll('.bubble')].map(el=>({text:el.textContent,kind:el.classList.contains('user-msg')?'user':'bot'}));
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(messages));}catch(e){}
+}
+function addBubble(text,kind,save=true){
+  const el=document.createElement('div');
+  el.className='bubble '+(kind==='user'?'user-msg':'bot-msg');
+  el.textContent=text;
+  chat.appendChild(el);
+  chat.scrollTop=chat.scrollHeight;
+  if(save)saveChat();
+}
+function restoreChat(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+    if(Array.isArray(saved)&&saved.length){
+      chat.innerHTML='';
+      saved.slice(-100).forEach(m=>{if(m&&typeof m.text==='string'&&(m.kind==='user'||m.kind==='bot'))addBubble(m.text,m.kind,false);});
+      return;
+    }
+  }catch(e){}
+  saveChat();
+}
 function replyTo(raw){
  const t=raw.toLowerCase();
- if(/^(hai|halo|hi|hello)\b/.test(t)) return 'Halo juga! Senang kamu datang. Ada cerita atau sesuatu yang ingin kamu kerjakan?';
+ if(/^(hai|halo|hi|hello)\\b/.test(t)) return 'Halo juga! Senang kamu datang. Ada cerita atau sesuatu yang ingin kamu kerjakan?';
  if(t.includes('nama')) return 'Namaku MIRA — Mini Intelligent Robotic Assistant. 🤖';
  if(t.includes('siapa kamu')) return 'Aku MIRA, asisten pribadi kecil yang sedang kita bangun langsung dari HP ini.';
  if(t.includes('terima kasih')||t.includes('makasih')) return 'Sama-sama! Kita bangun MIRA sedikit demi sedikit. ✨';
- if(t.includes('bisa apa')) return 'Untuk sekarang aku bisa menyapa dan menjawab beberapa pesan sederhana. Berikutnya kita tambahkan AI, suara, memori, dan pengingat.';
- if(t.includes('jam')||t.includes('tanggal')) return 'Aku belum terhubung ke alat waktu. Fitur informasi dan pengingat akan kita tambahkan pada tahap berikutnya.';
- return 'Aku sudah menerima pesanmu. Saat ini aku masih mode dasar, jadi belum bisa memahami semua pertanyaan. Nanti kita hubungkan ke mesin AI sungguhan!';
+ if(t.includes('bisa apa')) return 'Aku bisa menyapa, menyimpan percakapan di perangkat ini, dan memberi informasi waktu dasar. AI online, suara, dan pengingat terjadwal akan kita bangun berikutnya.';
+ if(t.includes('jam')||t.includes('tanggal')||t.includes('hari ini')){
+   const now=new Date();
+   return 'Sekarang '+new Intl.DateTimeFormat('id-ID',{dateStyle:'full',timeStyle:'short'}).format(now)+'.';
+ }
+ if(t.includes('fitur')) return 'Fitur aktif: chat dasar, riwayat chat tersimpan di perangkat, dan informasi tanggal/jam. Fitur berikutnya: AI sungguhan dan pengingat.';
+ return 'Aku sudah menerima pesanmu. Aku masih dalam mode dasar dan belum terhubung ke AI online. Namun percakapan kita tersimpan di perangkat ini.';
 }
-form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;addBubble(value,'user');input.value='';setTimeout(()=>addBubble(replyTo(value),'bot'),350);});
+restoreChat();
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const value=input.value.trim();
+ if(!value)return;
+ addBubble(value,'user');
+ input.value='';
+ if(/^(hapus chat|bersihkan chat|reset percakapan)$/i.test(value)){
+   chat.innerHTML='';
+   addBubble('Riwayat percakapan di perangkat ini sudah dibersihkan. 😊','bot');
+   return;
+ }
+ setTimeout(()=>addBubble(replyTo(value),'bot'),250);
+});
 let installPrompt;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=document.getElementById('installBtn');b.hidden=false;b.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.hidden=true;},{once:true});});
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.log('Service worker:',err)));}
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();installPrompt=e;
+ const b=document.getElementById('installBtn');b.hidden=false;
+ b.addEventListener('click',async()=>{
+   if(!installPrompt)return;
+   installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.hidden=true;
+ },{once:true});
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.log('Service worker:',err)));
+}
 </script>
 </body>
 </html>
