@@ -90,9 +90,9 @@ function replyTo(raw){
  if(t.includes('siapa kamu')) return 'Aku MIRA, asisten pribadi kecil yang sedang kita bangun langsung dari HP ini.';
  if(t.includes('terima kasih')||t.includes('makasih')) return 'Sama-sama! Kita bangun MIRA sedikit demi sedikit. ✨';
  if(t.includes('bisa apa')) return 'Aku bisa menyapa, menyimpan percakapan di perangkat ini, dan memberi informasi waktu dasar. AI online, suara, dan pengingat terjadwal akan kita bangun berikutnya.';
- if(t.includes('jam')||t.includes('tanggal')||t.includes('hari ini')){
+ if(t.includes('jam')||t.includes('tanggal')||t.includes('hari ini')||t.includes('waktu')||t.includes('sekarang')){
    const now=new Date();
-   return 'Sekarang '+new Intl.DateTimeFormat('id-ID',{dateStyle:'full',timeStyle:'short'}).format(now)+'.';
+   return 'Sekarang '+new Intl.DateTimeFormat('id-ID',{dateStyle:'full',timeStyle:'short'}).format(now)+'.\\nAku membaca waktu dari pengaturan tanggal dan zona waktu HP kamu.';
  }
  if(t.includes('fitur')) return 'Fitur aktif: chat dasar, riwayat chat tersimpan di perangkat, dan informasi tanggal/jam. Fitur berikutnya: AI sungguhan dan pengingat.';
  return 'Aku sudah menerima pesanmu. Aku masih dalam mode dasar dan belum terhubung ke AI online. Namun percakapan kita tersimpan di perangkat ini.';
