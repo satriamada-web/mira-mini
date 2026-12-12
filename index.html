@@ -53,7 +53,7 @@
     <button class="send" type="submit" aria-label="Kirim pesan">➤</button>
   </form>
   <div class="notice">Mode demo: jawaban belum menggunakan AI online.</div>
-  <footer class="hint">MIRA Mini v0.1 · Dibangun bersama ✦</footer>
+  <footer class="hint">MIRA Mini v0.4 · Dibangun bersama ✦</footer>
 </div>
 <script>
 const chat=document.getElementById('chat');
@@ -85,14 +85,14 @@ function restoreChat(){
 }
 function replyTo(raw){
  const t=raw.toLowerCase();
- if(/^(hai|halo|hi|hello)\\b/.test(t)) return 'Halo juga! Senang kamu datang. Ada cerita atau sesuatu yang ingin kamu kerjakan?';
+ if(/^(hai|halo|hi|hello)\b/.test(t)) return 'Halo juga! Senang kamu datang. Ada cerita atau sesuatu yang ingin kamu kerjakan?';
  if(t.includes('nama')) return 'Namaku MIRA — Mini Intelligent Robotic Assistant. 🤖';
  if(t.includes('siapa kamu')) return 'Aku MIRA, asisten pribadi kecil yang sedang kita bangun langsung dari HP ini.';
  if(t.includes('terima kasih')||t.includes('makasih')) return 'Sama-sama! Kita bangun MIRA sedikit demi sedikit. ✨';
  if(t.includes('bisa apa')) return 'Aku bisa menyapa, menyimpan percakapan di perangkat ini, dan memberi informasi waktu dasar. AI online, suara, dan pengingat terjadwal akan kita bangun berikutnya.';
  if(t.includes('jam')||t.includes('tanggal')||t.includes('hari ini')||t.includes('waktu')||t.includes('sekarang')){
    const now=new Date();
-   return 'Sekarang '+new Intl.DateTimeFormat('id-ID',{dateStyle:'full',timeStyle:'short'}).format(now)+'.\\nAku membaca waktu dari pengaturan tanggal dan zona waktu HP kamu.';
+   return 'Sekarang '+new Intl.DateTimeFormat('id-ID',{dateStyle:'full',timeStyle:'short'}).format(now)+'.\nAku membaca waktu dari pengaturan tanggal dan zona waktu HP kamu.';
  }
  if(t.includes('fitur')) return 'Fitur aktif: chat dasar, riwayat chat tersimpan di perangkat, dan informasi tanggal/jam. Fitur berikutnya: AI sungguhan dan pengingat.';
  return 'Aku sudah menerima pesanmu. Aku masih dalam mode dasar dan belum terhubung ke AI online. Namun percakapan kita tersimpan di perangkat ini.';
@@ -121,7 +121,7 @@ window.addEventListener('beforeinstallprompt',e=>{
  },{once:true});
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.log('Service worker:',err)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=4').catch(err=>console.log('Service worker:',err)));
 }
 </script>
 </body>
