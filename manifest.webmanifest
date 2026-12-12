@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "MIRA Mini",
+  "short_name": "MIRA",
+  "description": "Teman AI pribadi yang sedang kamu bangun.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
