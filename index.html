@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="MIRA Mini — teman AI pribadi yang sedang kamu bangun.">
+  <title>MIRA Mini</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#101827;--panel:#1b2940;--muted:#9eacc4;--accent:#8798ff;--text:#f4f6ff}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#26365a 0%,var(--bg) 55%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center}
+    .app{width:100%;max-width:520px;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);display:flex;flex-direction:column}
+    header{height:68px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff12}
+    .brand-icon{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#aab7ff,#687df2);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 24px #7186ff35}
+    h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}.status{font-size:12px;color:#8fe0ba;margin-top:3px}
+    .install{margin-left:auto;border:1px solid #ffffff24;background:#ffffff0c;color:var(--text);border-radius:12px;padding:9px 11px;font-weight:600}
+    .hero{text-align:center;padding:30px 0 22px}
+    .bot{width:146px;height:126px;margin:0 auto 18px;border-radius:43px;background:linear-gradient(145deg,#e6edff,#8fa5ff);box-shadow:0 18px 50px #758cff3d;display:grid;place-items:center;animation:bob 3.4s ease-in-out infinite;position:relative}
+    .eyes{display:flex;gap:31px;transform:translateY(-4px)}.eye{height:23px;width:16px;border-radius:50%;background:#192440;position:relative}.eye:after{content:"";position:absolute;width:5px;height:5px;background:white;border-radius:50%;top:4px;right:3px}
+    .smile{position:absolute;width:25px;height:11px;border-bottom:4px solid #192440;border-radius:0 0 20px 20px;top:77px}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .hero h2{font-size:25px;margin:0 0 7px}.hero p{margin:0;color:var(--muted);font-size:13px}
+    .chat{flex:1;min-height:180px;max-height:calc(100dvh - 390px);overflow:auto;display:flex;flex-direction:column;gap:11px;padding:10px 1px 18px;scrollbar-width:thin}
+    .bubble{max-width:86%;padding:12px 14px;border-radius:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .bot-msg{align-self:flex-start;background:var(--panel);border:1px solid #ffffff0c;border-bottom-left-radius:5px}
+    .user-msg{align-self:flex-end;background:#6579ed;border-bottom-right-radius:5px}
+    .composer{display:flex;gap:9px;padding:12px 0 17px;border-top:1px solid #ffffff12}
+    input{min-width:0;flex:1;border:1px solid #ffffff20;background:#1b2940;color:var(--text);border-radius:15px;padding:14px 15px;font:inherit;outline:none}
+    input:focus{border-color:var(--accent)}button{font:inherit;cursor:pointer}.send{width:50px;border:0;border-radius:15px;background:var(--accent);color:#101827;font-size:21px;font-weight:800}
+    .hint{text-align:center;color:#71809a;font-size:11px;padding:0 0 12px}.notice{font-size:11px;color:#f2c982;text-align:center;padding-bottom:8px}
+    @media(min-height:800px){.hero{padding-top:42px;padding-bottom:30px}.bot{width:160px;height:138px}.smile{top:84px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand-icon" aria-hidden="true">🤖</div>
+    <div><h1>MIRA Mini</h1><div class="status">● Aktif · Mode dasar</div></div>
+    <button class="install" id="installBtn" hidden>Pasang</button>
+  </header>
+  <section class="hero" aria-label="Karakter MIRA">
+    <div class="bot" aria-hidden="true"><div class="eyes"><i class="eye"></i><i class="eye"></i></div><i class="smile"></i></div>
+    <h2>Hai, aku MIRA!</h2>
+    <p>Teman kecilmu, siap belajar dan berkembang bersamamu.</p>
+  </section>
+  <main class="chat" id="chat" aria-live="polite">
+    <div class="bubble bot-msg">Halo! Aku MIRA. 😊\nSaat ini aku masih dalam mode dasar. Coba sapa aku atau tanyakan apa yang bisa kulakukan.</div>
+  </main>
+  <form class="composer" id="chatForm">
+    <input id="messageInput" type="text" placeholder="Tulis pesan untuk MIRA…" autocomplete="off" maxlength="1000" aria-label="Pesan">
+    <button class="send" type="submit" aria-label="Kirim pesan">➤</button>
+  </form>
+  <div class="notice">Mode demo: jawaban belum menggunakan AI online.</div>
+  <footer class="hint">MIRA Mini v0.1 · Dibangun bersama ✦</footer>
+</div>
+<script>
+const chat=document.getElementById('chat');
+const form=document.getElementById('chatForm');
+const input=document.getElementById('messageInput');
+function addBubble(text,kind){const el=document.createElement('div');el.className='bubble '+(kind==='user'?'user-msg':'bot-msg');el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;}
+function replyTo(raw){
+ const t=raw.toLowerCase();
+ if(/^(hai|halo|hi|hello)\b/.test(t)) return 'Halo juga! Senang kamu datang. Ada cerita atau sesuatu yang ingin kamu kerjakan?';
+ if(t.includes('nama')) return 'Namaku MIRA — Mini Intelligent Robotic Assistant. 🤖';
+ if(t.includes('siapa kamu')) return 'Aku MIRA, asisten pribadi kecil yang sedang kita bangun langsung dari HP ini.';
+ if(t.includes('terima kasih')||t.includes('makasih')) return 'Sama-sama! Kita bangun MIRA sedikit demi sedikit. ✨';
+ if(t.includes('bisa apa')) return 'Untuk sekarang aku bisa menyapa dan menjawab beberapa pesan sederhana. Berikutnya kita tambahkan AI, suara, memori, dan pengingat.';
+ if(t.includes('jam')||t.includes('tanggal')) return 'Aku belum terhubung ke alat waktu. Fitur informasi dan pengingat akan kita tambahkan pada tahap berikutnya.';
+ return 'Aku sudah menerima pesanmu. Saat ini aku masih mode dasar, jadi belum bisa memahami semua pertanyaan. Nanti kita hubungkan ke mesin AI sungguhan!';
+}
+form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;addBubble(value,'user');input.value='';setTimeout(()=>addBubble(replyTo(value),'bot'),350);});
+let installPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=document.getElementById('installBtn');b.hidden=false;b.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.hidden=true;},{once:true});});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.log('Service worker:',err)));}
+</script>
+</body>
+</html>
